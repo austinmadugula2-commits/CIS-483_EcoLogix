@@ -58,3 +58,36 @@ footer {
     font-weight: bold;
     text-decoration: underline;
 }
+/* Status messages from AJAX calls */ 
+#message { 
+    padding: 10px 14px; 
+    border-radius: 6px; 
+    background: #e6f4ea; 
+    color: #1e4620; 
+} 
+ 
+#message.error, 
+.error { 
+    background: #fdecea; 
+    color: #8a1c1c; 
+} 
+ 
+[ng-cloak] { 
+    display: none !important; 
+} 
+ 
+/* Urgent packages stand out in the tracking log */ 
+tr.urgent td { 
+    font-weight: bold; 
+    color: #8a1c1c; 
+} 
+ 
+/* Courier delivery cards */ 
+.delivery { 
+    border-top: 1px solid #ddd; 
+    padding: 10px 0; 
+} 
+ 
+.delivery button { 
+    margin-right: 6px; 
+} 

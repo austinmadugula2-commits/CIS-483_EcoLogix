@@ -1,66 +1,19 @@
-const API_URL = "http://localhost:3000/api/packages";
-
-async function getPackages() {
-    try {
-        const response = await fetch(API_URL);
-
-        if (!response.ok) {
-            throw new Error("Failed to load packages");
-        }
-
-        const packages = await response.json();
-
-        console.log("Packages received:", packages);
-
-        displayPackages(packages);
-    } catch (error) {
-        console.error("GET error:", error);
-    }
-}
-
-async function addPackage(packageData) {
-    try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(packageData)
-        });
-
-        if (!response.ok) {
-            throw new Error("Failed to add package");
-        }
-
-        const newPackage = await response.json();
-
-        console.log("Package added:", newPackage);
-
-        return newPackage;
-    } catch (error) {
-        console.error("POST error:", error);
-    }
-}
-
-function displayPackages(packages) {
-    const tableBody = document.querySelector("tbody");
-
-    if (!tableBody) {
-        return;
-    }
-
-    tableBody.innerHTML = "";
-
-    packages.forEach(function (packageItem) {
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>${packageItem.tracking}</td>
-            <td>${packageItem.destination}</td>
-            <td>${packageItem.priority}</td>
-            <td>${packageItem.status}</td>
-        `;
-
-        tableBody.appendChild(row);
-    });
-}
+// Shared AJAX helpers. All data comes from the PHP + MySQL backend. 
+const PHP_API = "../php/"; 
+const NODE_API = "http://localhost:3000/api/"; 
+ 
+// Shows a success or error message at the top of the page 
+function showMessage(text, isError) { 
+    $("#message").remove(); 
+    $('<p id="message"></p>') 
+        .text(text) 
+        .toggleClass("error", Boolean(isError)) 
+        .prependTo("main") 
+        .hide() 
+        .fadeIn(); 
+} 
+ 
+// Reads the error message our PHP endpoints send back as JSON 
+function errorFrom(xhr, fallback) { 
+    return (xhr.responseJSON && xhr.responseJSON.error) || fallback; 
+} 
