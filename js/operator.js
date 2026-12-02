@@ -9,51 +9,72 @@ class Package {
     }
 }
 
-const packageForm = document.querySelector("form");
+// Load packages from MySQL
+function loadPackages() {
+    $.getJSON(PHP_API + "get_packages.php")
+        .done(renderPackages)
+        .fail(function () {
+            showMessage("Could not load packages. Is XAMPP running?", true);
+        });
+}
 
-packageForm.addEventListener("submit", function (event) {
+// Display packages safely in the table
+function renderPackages(packages) {
+    const $tbody = $("tbody").empty();
+
+    packages.forEach(function (packageItem) {
+        const $row = $("<tr></tr>");
+
+        [
+            packageItem.tracking,
+            packageItem.destination,
+            packageItem.priority,
+            packageItem.status
+        ].forEach(function (value) {
+            $("<td></td>").text(value).appendTo($row);
+        });
+
+        if (packageItem.priority === "Urgent") {
+            $row.addClass("urgent");
+        }
+
+        $tbody.append($row);
+    });
+}
+
+// Save a new package to MySQL
+$("form").on("submit", function (event) {
     event.preventDefault();
-
-    const tracking = $("#tracking").val();
-    const weight = $("#weight").val();
-    const dimensions = $("#dimensions").val();
-    const destination = $("#destination").val();
-    const priority = $("#priority").val();
+    const form = this;
 
     const newPackage = new Package(
-        tracking,
-        weight,
-        dimensions,
-        destination,
-        priority
+        $("#tracking").val().trim().toUpperCase(),
+        $("#weight").val(),
+        $("#dimensions").val().trim(),
+        $("#destination").val(),
+        $("#priority").val()
     );
 
-    addPackageToTable(newPackage);
-    addPackage(newPackage);
-
-    packageForm.reset();
-
-    $("#message").remove();
-
-    $("form").after(
-        '<p id="message">Package added successfully.</p>'
-    );
-
-    $("#message").hide().fadeIn();
+    $.post(PHP_API + "add_package.php", {
+        tracking: newPackage.tracking,
+        weight: newPackage.weight,
+        dimensions: newPackage.dimensions,
+        destination: newPackage.destination,
+        priority: newPackage.priority
+    })
+        .done(function () {
+            showMessage("Package " + newPackage.tracking + " checked in.");
+            form.reset();
+            loadPackages();
+        })
+        .fail(function (xhr) {
+            showMessage(
+                errorFrom(xhr, "Could not save package."),
+                true
+            );
+        });
 });
 
-function addPackageToTable(packageItem) {
-    const newRow = `
-        <tr>
-            <td>${packageItem.tracking}</td>
-            <td>${packageItem.destination}</td>
-            <td>${packageItem.priority}</td>
-            <td>${packageItem.status}</td>
-        </tr>
-    `;
-
-    $("tbody").append(newRow);
-}
-window.addEventListener("load", function () {
-    getPackages();
-})
+$(function () {
+    loadPackages();
+});
