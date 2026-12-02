@@ -23,7 +23,7 @@
         </nav>
     </header>
 
-    <main class="container" ng-controller="TrackingController">
+    <main class="container" ng-controller="TrackingController" ng-cloak>
 
         <section>
             <h2>Track Your Package</h2>
@@ -35,19 +35,35 @@
                     id="tracking"
                     name="tracking"
                     ng-model="trackingNumber"
+                    placeholder="PKG-10234"
                     required
                 >
 
+                <p ng-show="trackingNumber">
+                    Looking up: {{ trackingNumber | uppercase }}
+                </p>
+
                 <button type="submit">Track Package</button>
             </form>
+
+            <p class="error" ng-show="error">{{ error }}</p>
         </section>
 
-        <section class="card">
+        <section class="card" ng-show="pkg">
             <h2>Package Status</h2>
 
-            <p><strong>Status:</strong> {{ status }}</p>
-            <p><strong>Destination:</strong> Memorial Library</p>
-            <p><strong>Estimated Location:</strong> Campus Transit Route</p>
+            <p><strong>Tracking Number:</strong> {{ pkg.tracking }}</p>
+            <p><strong>Status:</strong> {{ pkg.status }}</p>
+            <p><strong>Destination:</strong> {{ pkg.destination }}</p>
+            <p><strong>Last Update:</strong> {{ pkg.updated_at }}</p>
+
+            <h3>Transit History</h3>
+
+            <ul>
+                <li ng-repeat="event in pkg.history">
+                    {{ event.event_time }}: {{ event.status }}
+                </li>
+            </ul>
         </section>
 
         <section class="card">
@@ -55,19 +71,26 @@
 
             <label for="preference">Choose a delivery location</label>
 
-            <select id="preference" name="preference">
+            <select id="preference" name="preference" ng-model="preference">
                 <option>Front Desk</option>
                 <option>Campus Locker</option>
                 <option>Department Office</option>
             </select>
+
+            <p>
+                Your packages will be left at:
+                <strong>{{ preference }}</strong>
+            </p>
         </section>
 
-        <section class="card">
+        <section class="card" ng-show="pkg">
             <h2>Carbon Savings</h2>
 
             <p>
-                Using CampusEco helps reduce the number of delivery vehicles
-                traveling through campus.
+                Delivering {{ pkg.tracking }} by electric cart
+                is estimated to save
+                <strong>{{ pkg.co2_saved_kg }} kg of CO2</strong>
+                compared with a courier van stop.
             </p>
         </section>
 
@@ -75,7 +98,7 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="../js/app.js"></script>
-    <script src="../js/enduser.js"></script>
+
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
     <script src="../js/angular-app.js"></script>
 
