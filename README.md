@@ -4,10 +4,10 @@ MNSU CampusEco is a campus logistics web application designed to help manage pac
 
 ## Team Members
 
-- Ibrahim Traore
-- Austin Madugula
-- Sifan Adugna
-- Ruth Mechegia
+- **IBRAHIM TRAORE**
+- **AUSTIN MADUGULA**
+- **SIFAN ADUGNA**
+- **RUTH MECHEGIA**
 
 ## Phase 1
 
